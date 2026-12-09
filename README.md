@@ -20,7 +20,7 @@ Instead of a single vector, a state is encoded as a *cloud*: a **centre** `mu` (
 | Arm | Description |
 |---|---|
 | `M`  | Full model: residual centre, learned widths, EMA target, contrastive loss, hinge + covariance regularisers |
-| `M0` | M without the contrastive term and without the temperature parameter |
+| `M0` | M without the contrastive term and without the temperature parameter; it also has **no residual centre** (the predicted centre is not `mu + delta`) |
 | `A`  | Frozen online encoder, no target encoder, separate action embedding; covariance recorded only (not in the loss) |
 | `D`  | Point-estimate variant: no width head, one learned global width, covariance in the loss |
 
@@ -39,6 +39,7 @@ from cloud import model as cm
 arm = cm.make_arm('M', seed=0, lambda_cov=0.05)
 total, pred, hinge, nce, cov = cm.loss_parts(arm, pre, action, post)  # int64 byte tensors, PAD=256
 ```
+**Note:** when training arms `M`, `A` and `D`, the batch size must be **≥ 2**, because the covariance term needs at least two rows.
 
 ### License
 [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](LICENSE). **Commercial use is prohibited**; derivative works must be shared under the same license. Note that Creative Commons licenses are **not OSI-approved open-source licenses** and are not designed primarily for software; this repository is "source-available" under non-commercial terms.
@@ -63,7 +64,7 @@ total, pred, hinge, nce, cov = cm.loss_parts(arm, pre, action, post)  # int64 by
 | 臂 | 说明 |
 |---|---|
 | `M`  | 完整模型：残差中心、可学习宽度、EMA 目标、对比损失、hinge + 协方差正则 |
-| `M0` | 去掉对比项和温度参数的 M |
+| `M0` | 去掉对比项和温度参数的 M；同时**没有残差中心**（预测中心不是在 `mu` 上加 delta） |
 | `A`  | 冻结在线编码器，无目标编码器，独立动作嵌入；协方差只记录、不进损失 |
 | `D`  | 点估计变体：无宽度头，单一全局可学习宽度，协方差进损失 |
 
@@ -77,6 +78,14 @@ total, pred, hinge, nce, cov = cm.loss_parts(arm, pre, action, post)  # int64 by
 pip install -r requirements.txt
 python examples/smoke.py      # CPU，数秒，随机张量
 ```
+**注意：** 训练 `M`、`A`、`D` 三个臂时，batch size 必须 **≥ 2**，因为协方差项至少需要两行。
 
 ### 许可证
 [知识共享 署名-非商业性使用-相同方式共享 4.0 国际（CC BY-NC-SA 4.0）](LICENSE)。**禁止商用**；衍生作品须以相同协议公开。请注意：CC 协议**不是 OSI 认证的开源许可证**，也并非为软件专门设计；本仓库属于带非商业条款的"源码可见"发布。
+
+---
+
+## Acknowledgements / 致谢
+Thanks to 贾老师 for an independent evaluation of this release.
+
+感谢贾老师对本次发布所做的独立评估。
